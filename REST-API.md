@@ -28,3 +28,5 @@ markdown
     }
   ]
 }
+
+<img width="1377" height="2249" alt="localhost_8080_swagger-ui_index" src="https://github.com/user-attachments/assets/0198fd8e-3934-4225-97c9-289dab86ebb9" />

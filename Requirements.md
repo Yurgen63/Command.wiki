@@ -16,7 +16,7 @@ markdown
   "recommendations": [
     {"name": "<имя>", "id": "<UUID>", "text": "<описание>"}
   ]
-}
+}```
 с HTTP-кодом 200 и Content-Type: application/json.
 
 FR-3. Пустой список рекомендаций

@@ -15,19 +15,16 @@ spring.datasource.driver-class-name=org.h2.Driver
 ```
 ## Запуск приложения
 # 1. Соберите проект с помощью Maven:
-```
-bash
+```bash
 mvn clean package
 ```
 # 2. Запустите собранный JAR-файл:
-```
-bash
+```bash
 java -jar target/star-0.0.1-SNAPSHOT.jar
 (Или для запуска в режиме разработки используйте mvn spring-boot:run)
 ```
 # 3. Проверьте работу сервиса через curl:
-```
-bash
+```bash
 curl http://localhost:8080/recommendation/cd515076-5d8a-44be-930e-8d4fcb79f42d
 ```
 ## Диаграмма размещения

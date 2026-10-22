@@ -31,7 +31,7 @@ bash
 curl http://localhost:8080/recommendation/cd515076-5d8a-44be-930e-8d4fcb79f42d
 ```
 ## Диаграмма размещения
-```
+```mermaid
 flowchart LR
     Client["Клиент (браузер, Postman)"] -- "HTTP (порт 8080)" --> App["Spring Boot Приложение"]
     App -- "JDBC (READ_ONLY)" --> DB[("База данных H2 (file: transaction.mv.db)")]

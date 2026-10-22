@@ -1,4 +1,4 @@
-```markdown
+markdown
 # Развертывание проекта
 
 ## Требования к окружению
@@ -12,3 +12,28 @@
 ```properties
 application.recommendations-db.url=jdbc:h2:file:./transaction
 spring.datasource.driver-class-name=org.h2.Driver
+Запуск приложения
+Соберите проект с помощью Maven:
+
+bash
+mvn clean package
+Запустите собранный JAR-файл:
+
+bash
+java -jar target/star-0.0.1-SNAPSHOT.jar
+(Или для запуска в режиме разработки используйте mvn spring-boot:run)
+
+Проверьте работу сервиса через curl:
+
+bash
+curl http://localhost:8080/recommendation/cd515076-5d8a-44be-930e-8d4fcb79f42d
+Диаграмма размещения
+flowchart LR
+    Client["Клиент (браузер, Postman)"] -- "HTTP (порт 8080)" --> App["Spring Boot Приложение"]
+    App -- "JDBC (READ_ONLY)" --> DB[("База данных H2 (file: transaction.mv.db)")]
+Ограничения текущей итерации (MVP)
+Один экземпляр приложения (H2 embedded не поддерживает шаринг между инстансами).
+
+Отсутствует аутентификация и авторизация на уровне API.
+
+База данных открывается только для чтения (READ_ONLY).Driver

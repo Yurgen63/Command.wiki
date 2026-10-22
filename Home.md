@@ -13,5 +13,5 @@ markdown
 7. [Развертывание](Deployment) — инструкция по запуску и диаграмма размещения.
 
 ## 🔗 Полезные ссылки
-- [Доска задач (GitHub Project)](https://github.com/Yurgen63/Command/issues) 
+- [Доска задач (GitHub Project)](https://github.com/users/Yurgen63/projects/1) 
 - [Исходный код репозитория](../../)

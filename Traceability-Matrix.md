@@ -3,8 +3,8 @@
 
 | ID | Требование | Issue на GitHub | Статус |
 |----|------------|-----------------|--------|
-| FR-1 | GET /recommendation/{user_id} | [#2](../../issues/2) | Done |
-| FR-2 | Формат JSON-ответа | [#2](../../issues/2) | Done |
+| FR-1 | GET /recommendation/{user_id} | [#2](https://github.com/Yurgen63/Command/issues/2) | Done |
+| FR-2 | Формат JSON-ответа | [#2](https://github.com/Yurgen63/Command/issues/2) | Done |
 | FR-3 | Пустой массив при отсутствии рекомендаций | [#3](../../issues/3) | Done |
 | FR-4 | Правило Invest 500 | [#4](../../issues/4) | Done |
 | FR-5 | Правило Top Saving | [#5](../../issues/5) | Done |

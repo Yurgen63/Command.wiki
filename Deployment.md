@@ -1,3 +1,4 @@
+markdown
 # Развертывание проекта
 
 ## Требования к окружению
@@ -13,20 +14,22 @@ application.recommendations-db.url=jdbc:h2:file:./transaction
 spring.datasource.driver-class-name=org.h2.Driver
 
 Запуск приложения
-Соберите проект с помощью Maven:
+1. Соберите проект с помощью Maven:
 
 bash
 mvn clean package
-Запустите собранный JAR-файл:
+
+2. Запустите собранный JAR-файл:
 
 bash
 java -jar target/star-0.0.1-SNAPSHOT.jar
 (Или для запуска в режиме разработки используйте mvn spring-boot:run)
 
-Проверьте работу сервиса через curl:
+3. Проверьте работу сервиса через curl:
 
 bash
 curl http://localhost:8080/recommendation/cd515076-5d8a-44be-930e-8d4fcb79f42d
+
 Диаграмма размещения
 
 flowchart LR
@@ -39,3 +42,4 @@ flowchart LR
 Отсутствует аутентификация и авторизация на уровне API.
 
 База данных открывается только для чтения (READ_ONLY).
+

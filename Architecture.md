@@ -1,149 +1,96 @@
 classDiagram
     direction TB
 
-    %% --- КОНТРОЛЛЕРЫ ---
     class RecommendationController {
-        +getRecommendations(userId: UUID) RecommendationResponse
+        +getRecommendations(userId)
     }
-
     class RuleController {
-        +create(RuleDto) RuleDto
-        +findAll() RuleListResponse
-        +delete(id: Long) void
+        +create(dto)
+        +findAll()
+        +delete(id)
     }
 
-    %% --- СЕРВИСЫ ---
     class RecommendationService {
-        -fixedRules: List~RecommendationRuleSet~
-        -ruleRepository: RuleRepository
-        -ruleMapper: RuleMapper
-        -dynamicRuleChecker: DynamicRuleChecker
-        +getRecommendations(userId: UUID) List~RecommendationDto~
+        +getRecommendations(userId)
     }
-
     class RuleService {
-        -repository: RuleRepository
-        -mapper: RuleMapper
-        +create(RuleDto) RuleDto
-        +findAll() List~RuleDto~
-        +delete(id: Long) void
+        +create(dto)
+        +findAll()
+        +delete(id)
     }
 
-    %% --- СЛОЙ ДИНАМИЧЕСКИХ ПРАВИЛ (ПАТТЕРН СТРАТЕГИЯ) ---
     class DynamicRuleChecker {
-        -queryFactory: RuleQueryFactory
-        +check(userId: UUID, rule: RuleDto) Optional~RecommendationDto~
+        +check(userId, rule)
     }
-
     class RuleQueryFactory {
-        -queries: Map~String, RuleQuery~
-        +getQuery(type: String, arguments: List~String~) RuleQuery
-        -validateArguments(type: String, args: List~String~) void
+        +getQuery(type, arguments)
     }
 
     class RuleQuery {
         <<interface>>
-        +getQueryType() String
-        +evaluate(userId: UUID, arguments: List~String~) boolean
+        +evaluate(userId, arguments)
     }
-
     class UserOfQuery {
-        +evaluate(userId: UUID, arguments: List~String~) boolean
+        +evaluate(userId, arguments)
     }
     class ActiveUserOfQuery {
-        +evaluate(userId: UUID, arguments: List~String~) boolean
+        +evaluate(userId, arguments)
     }
     class TransactionSumCompareQuery {
-        +evaluate(userId: UUID, arguments: List~String~) boolean
+        +evaluate(userId, arguments)
     }
     class DepositWithdrawCompareQuery {
-        +evaluate(userId: UUID, arguments: List~String~) boolean
+        +evaluate(userId, arguments)
     }
 
-    %% --- СЛОЙ СТАРЫХ ПРАВИЛ (ФИКСИРОВАННЫЕ) ---
     class RecommendationRuleSet {
         <<interface>>
-        +check(userId: UUID) Optional~RecommendationDto~
+        +check(userId)
     }
-    class Invest500Rule
-    class TopSavingRule
-    class SimpleCreditRule
+    class Invest500Rule {
+        +check(userId)
+    }
+    class TopSavingRule {
+        +check(userId)
+    }
+    class SimpleCreditRule {
+        +check(userId)
+    }
 
-    %% --- РЕПОЗИТОРИИ И БД ---
     class RecommendationsRepository {
-        -jdbcTemplate: JdbcTemplate
-        -countCache: Cache~CountKey, Integer~
-        -sumCache: Cache~SumKey, BigDecimal~
-        -statsCache: Cache~StatsKey, DepositWithdrawStats~
-        +countTransactions(userId: UUID, productType: String) int
-        +hasProductType(userId: UUID, productType: String) boolean
-        +getSumAmount(userId: UUID, productType: String, transactionType: String) BigDecimal
-        +getDepositWithdrawStats(userId: UUID, productType: String) DepositWithdrawStats
-        +getTopSavingStats(userId: UUID) TopSavingStats
+        +countTransactions(userId, type)
+        +hasProductType(userId, type)
+        +getSumAmount(userId, type, txType)
+        +getDepositWithdrawStats(userId, type)
+        +getTopSavingStats(userId)
     }
-
     class RuleRepository {
         <<interface>>
-        +findAll() List~RuleEntity~
-        +save(RuleEntity) RuleEntity
-        +deleteById(id: Long) void
+        +findAll()
+        +save(entity)
+        +deleteById(id)
     }
 
-    %% --- СУЩНОСТИ И DTO ---
-    class RuleEntity {
-        +id: Long
-        +productName: String
-        +productId: UUID
-        +productText: String
-        +queries: List~RuleQueryEntity~
-    }
-    class RuleQueryEntity {
-        +id: Long
-        +query: String
-        +negate: boolean
-        +position: int
-        +arguments: List~String~
-    }
-    class RuleDto {
-        <<record>>
-    }
-    class QueryDto {
-        <<record>>
-    }
-    class RecommendationDto {
-        <<record>>
-    }
-
-    %% --- СВЯЗИ ---
-    
-    %% Контроллеры
     RecommendationController --> RecommendationService
     RuleController --> RuleService
-    
-    %% Сервис рекомендаций
-    RecommendationService --> RecommendationRuleSet : вызывает
-    RecommendationService --> RuleRepository : читает динамические правила
-    RecommendationService --> DynamicRuleChecker : проверяет правила
-    RecommendationService ..> RecommendationDto : возвращает
 
-    %% Сервис правил
-    RuleService --> RuleRepository : CRUD
-    RuleService --> RuleMapper : маппинг DTO/Entity
+    RecommendationService --> RecommendationRuleSet
+    RecommendationService --> RuleRepository
+    RecommendationService --> DynamicRuleChecker
+    RuleService --> RuleRepository
 
-    %% Движок динамических правил
-    DynamicRuleChecker --> RuleQueryFactory : получает стратегию
-    RuleQueryFactory --> RuleQuery : возвращает
+    DynamicRuleChecker --> RuleQueryFactory
+    RuleQueryFactory --> RuleQuery
+
     RuleQuery <|.. UserOfQuery
     RuleQuery <|.. ActiveUserOfQuery
     RuleQuery <|.. TransactionSumCompareQuery
     RuleQuery <|.. DepositWithdrawCompareQuery
-    
-    %% Старые правила
+
     RecommendationRuleSet <|.. Invest500Rule
     RecommendationRuleSet <|.. TopSavingRule
     RecommendationRuleSet <|.. SimpleCreditRule
 
-    %% Все правила используют репозиторий
     UserOfQuery --> RecommendationsRepository
     ActiveUserOfQuery --> RecommendationsRepository
     TransactionSumCompareQuery --> RecommendationsRepository
@@ -151,7 +98,3 @@ classDiagram
     Invest500Rule --> RecommendationsRepository
     TopSavingRule --> RecommendationsRepository
     SimpleCreditRule --> RecommendationsRepository
-
-    %% Базы данных
-    RecommendationsRepository --> H2_DB : читает (Read-Only)
-    RuleRepository --> PostgreSQL_DB : читает/пишет

@@ -31,4 +31,17 @@ markdown
 ```
 <img width="1377" height="2249" alt="localhost_8080_swagger-ui_index" src="https://github.com/user-attachments/assets/f6aa39c1-52d9-47c5-9f6a-c82c727e7622" />
 ```
+### Управление динамическими правилами
 
+## 1. Создать новое правило
+- `POST /rule`
+- Тело запроса: JSON с полями `product_name`, `product_id`, `product_text` и массивом `rule`.
+- Ответ: `200 OK` с сохраненным правилом и присвоенным `id`.
+
+## 2. Получить все правила
+- `GET /rule`
+- Ответ: `200 OK` в формате `{"data": [...]}`.
+
+##3. Удалить правило
+- `DELETE /rule/{id}`
+- Ответ: `204 No Content` (если правило найдено) или `404 Not Found`.

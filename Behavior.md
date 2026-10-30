@@ -6,31 +6,31 @@
 
 ```mermaid
 flowchart TD
-    Start([GET /recommendation/{user_id}]) --> Ctrl[Controller: извлечь user_id]
-    Ctrl --> Svc[RecommendationService.getRecommendations]
+    Start(["GET /recommendation/{user_id}"]) --> Ctrl["Controller: извлечь user_id"]
+    Ctrl --> Svc["RecommendationService.getRecommendations"]
 
-    Svc --> StaticLoop{Есть ещё статические правила?}
-    StaticLoop -- Да --> StaticCheck[Проверить правило<br/>Invest500 / TopSaving / SimpleCredit]
-    StaticCheck --> StaticMatch{Условия выполнены?}
-    StaticMatch -- Да --> Add1[Добавить DTO в результат]
+    Svc --> StaticLoop{"Есть ещё статические правила?"}
+    StaticLoop -- Да --> StaticCheck["Проверить правило<br/>Invest500 / TopSaving / SimpleCredit"]
+    StaticCheck --> StaticMatch{"Условия выполнены?"}
+    StaticMatch -- Да --> Add1["Добавить DTO в результат"]
     StaticMatch -- Нет --> StaticLoop
     Add1 --> StaticLoop
-    StaticLoop -- Нет --> LoadDyn[Загрузить динамические правила из RuleRepository]
+    StaticLoop -- Нет --> LoadDyn["Загрузить динамические правила из RuleRepository"]
 
-    LoadDyn --> DynLoop{Есть ещё динамические правила?}
-    DynLoop -- Да --> QueryLoop{Есть ещё запросы в правиле?}
-    QueryLoop -- Да --> EvalQuery[RuleQueryFactory.getQuery → evaluate]
-    EvalQuery --> Negate{negate = true?}
-    Negate -- Да --> Invert[Инвертировать результат]
+    LoadDyn --> DynLoop{"Есть ещё динамические правила?"}
+    DynLoop -- Да --> QueryLoop{"Есть ещё запросы в правиле?"}
+    QueryLoop -- Да --> EvalQuery["RuleQueryFactory.getQuery → evaluate"]
+    EvalQuery --> Negate{"negate = true?"}
+    Negate -- Да --> Invert["Инвертировать результат"]
     Negate -- Нет --> CheckQ
-    Invert --> CheckQ{Результат true?}
+    Invert --> CheckQ{"Результат true?"}
     CheckQ -- Нет --> DynLoop
     CheckQ -- Да --> QueryLoop
-    QueryLoop -- Нет --> IncStats[RuleStatsRepository.increment]
-    IncStats --> Add2[Добавить DTO в результат]
+    QueryLoop -- Нет --> IncStats["RuleStatsRepository.increment"]
+    IncStats --> Add2["Добавить DTO в результат"]
     Add2 --> DynLoop
-    DynLoop -- Нет --> Build[RecommendationResponse]
-    Build --> End([200 OK JSON])
+    DynLoop -- Нет --> Build["RecommendationResponse"]
+    Build --> End(["200 OK JSON"])
 ```
 
 ## Описание алгоритма

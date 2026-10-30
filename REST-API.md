@@ -26,7 +26,7 @@ Swagger UI доступен по адресу: `http://localhost:8080/swagger-ui
 curl http://localhost:8080/recommendation/cd515076-5d8a-44be-930e-8d4fcb79f42d
 Успешный ответ (200 OK):
 
-json
+```json
 {
   "user_id": "cd515076-5d8a-44be-930e-8d4fcb79f42d",
   "recommendations": [
@@ -39,15 +39,15 @@ json
 }
 Если рекомендаций нет, возвращается пустой массив:
 
-json
+```json
 {
   "user_id": "cd515076-5d8a-44be-930e-8d4fcb79f42d",
   "recommendations": []
 }
-POST /rule
+### POST /rule
 Создает новое динамическое правило.
 
-bash
+```bash
 curl -X POST http://localhost:8080/rule \
   -H "Content-Type: application/json" \
   -d '{
@@ -59,28 +59,28 @@ curl -X POST http://localhost:8080/rule \
       { "query": "TRANSACTION_SUM_COMPARE", "arguments": ["DEBIT", "DEPOSIT", ">", "10000"], "negate": false }
     ]
   }'
-GET /rule
+### GET /rule
 Возвращает список всех правил в формате {"data": [...]}.
 
-DELETE /rule/{id}
+### DELETE /rule/{id}
 Удаляет правило по идентификатору. Возвращает 204 No Content при успехе или 404 Not Found, если правила нет.
 
-GET /rule/stats
+### GET /rule/stats
 Возвращает статистику срабатываний правил.
 
-json
+```json
 {
   "stats": [
     { "rule_id": "1", "count": "5" }
   ]
 }
-POST /management/clear-caches
+### POST /management/clear-caches
 Сбрасывает все кеши рекомендаций (countCache, sumCache, statsCache). Возвращает 200 OK.
 
-GET /management/info
+### GET /management/info
 Возвращает название и версию сервиса из pom.xml.
 
-json
+```json
 {
   "name": "star",
   "version": "0.0.1-SNAPSHOT"

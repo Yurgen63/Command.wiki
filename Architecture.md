@@ -1,102 +1,57 @@
+# Архитектура приложения
+
+## Диаграмма компонентов
+
+На диаграмме показаны основные компоненты Spring Boot приложения, а также внешние системы, с которыми оно взаимодействует.
+
 ```mermaid
-classDiagram
-    direction TB
+flowchart TB
+    subgraph External["Внешние системы"]
+        TG[Telegram Bot API]
+        ClientHTTP[HTTP-клиенты<br/>менеджер / внешняя система]
+        TGUser[Telegram-пользователи]
+    end
 
-    class RecommendationController {
-        +getRecommendations(userId)
-    }
-    class RuleController {
-        +create(dto)
-        +findAll()
-        +delete(id)
-    }
+    subgraph App["Spring Boot приложение «Стар»"]
+        Bot[StarRecommendationBot]
+        BotSvc[BotRecommendationService]
+        RecCtrl[RecommendationController]
+        RuleCtrl[RuleController]
+        MgmtCtrl[ManagementController]
+        RecSvc[RecommendationService]
+        RuleSvc[RuleService]
+        Rules[Static Rules<br/>Invest500 / TopSaving / SimpleCredit]
+        DynChecker[DynamicRuleChecker]
+        Repo[RecommendationsRepository<br/>+ Caffeine cache]
+        RuleRepo[RuleRepository JPA]
+        UserRepo[UserRepository]
+    end
 
-    class RecommendationService {
-        +getRecommendations(userId)
-    }
-    class RuleService {
-        +create(dto)
-        +findAll()
-        +delete(id)
-    }
+    subgraph Data["Базы данных"]
+        H2[(H2 READ-ONLY<br/>transactions.mv.db)]
+        PG[(PostgreSQL<br/>динамические правила)]
+    end
 
-    class DynamicRuleChecker {
-        +check(userId, rule)
-    }
-    class RuleQueryFactory {
-        +getQuery(type, arguments)
-    }
+    TGUser -->|сообщения| TG
+    TG -->|long polling| Bot
+    Bot --> BotSvc
+    BotSvc --> UserRepo
+    BotSvc --> RecSvc
 
-    class RuleQuery {
-        <<interface>>
-        +evaluate(userId, arguments)
-    }
-    class UserOfQuery {
-        +evaluate(userId, arguments)
-    }
-    class ActiveUserOfQuery {
-        +evaluate(userId, arguments)
-    }
-    class TransactionSumCompareQuery {
-        +evaluate(userId, arguments)
-    }
-    class DepositWithdrawCompareQuery {
-        +evaluate(userId, arguments)
-    }
+    ClientHTTP -->|GET /recommendation| RecCtrl
+    ClientHTTP -->|CRUD /rule| RuleCtrl
+    ClientHTTP -->|/management| MgmtCtrl
 
-    class RecommendationRuleSet {
-        <<interface>>
-        +check(userId)
-    }
-    class Invest500Rule {
-        +check(userId)
-    }
-    class TopSavingRule {
-        +check(userId)
-    }
-    class SimpleCreditRule {
-        +check(userId)
-    }
+    RecCtrl --> RecSvc
+    RuleCtrl --> RuleSvc
+    MgmtCtrl --> Repo
 
-    class RecommendationsRepository {
-        +countTransactions(userId, type)
-        +hasProductType(userId, type)
-        +getSumAmount(userId, type, txType)
-        +getDepositWithdrawStats(userId, type)
-        +getTopSavingStats(userId)
-    }
-    class RuleRepository {
-        <<interface>>
-        +findAll()
-        +save(entity)
-        +deleteById(id)
-    }
-
-    RecommendationController --> RecommendationService
-    RuleController --> RuleService
-
-    RecommendationService --> RecommendationRuleSet
-    RecommendationService --> RuleRepository
-    RecommendationService --> DynamicRuleChecker
-    RuleService --> RuleRepository
-
-    DynamicRuleChecker --> RuleQueryFactory
-    RuleQueryFactory --> RuleQuery
-
-    RuleQuery <|.. UserOfQuery
-    RuleQuery <|.. ActiveUserOfQuery
-    RuleQuery <|.. TransactionSumCompareQuery
-    RuleQuery <|.. DepositWithdrawCompareQuery
-
-    RecommendationRuleSet <|.. Invest500Rule
-    RecommendationRuleSet <|.. TopSavingRule
-    RecommendationRuleSet <|.. SimpleCreditRule
-
-    UserOfQuery --> RecommendationsRepository
-    ActiveUserOfQuery --> RecommendationsRepository
-    TransactionSumCompareQuery --> RecommendationsRepository
-    DepositWithdrawCompareQuery --> RecommendationsRepository
-    Invest500Rule --> RecommendationsRepository
-    TopSavingRule --> RecommendationsRepository
-    SimpleCreditRule --> RecommendationsRepository
-```
+    RecSvc --> Rules
+    RecSvc --> DynChecker
+    RecSvc --> RuleRepo
+    DynChecker --> Repo
+    Rules --> Repo
+    UserRepo --> H2
+    Repo --> H2
+    RuleSvc --> RuleRepo
+    RuleRepo --> PG

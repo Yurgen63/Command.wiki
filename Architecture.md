@@ -55,6 +55,7 @@ flowchart TB
     Repo --> H2
     RuleSvc --> RuleRepo
     RuleRepo --> PG
+```
 
 Описание компонентов
 Внешние интерфейсы (входящие вызовы)

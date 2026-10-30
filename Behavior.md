@@ -31,6 +31,7 @@ flowchart TD
     Add2 --> DynLoop
     DynLoop -- Нет --> Build[RecommendationResponse]
     Build --> End([200 OK JSON])
+```
 
 ## Описание алгоритма
 

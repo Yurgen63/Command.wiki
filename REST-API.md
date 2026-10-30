@@ -1,47 +1,87 @@
+# REST API — OpenAPI / Swagger
 
-# REST API
+Сервис предоставляет REST API для получения рекомендаций, управления динамическими правилами и служебных операций.
 
-Сервис предоставляет один эндпоинт для получения рекомендаций.
+Swagger UI доступен по адресу: `http://localhost:8080/swagger-ui/index.html`
 
-## Получить рекомендации пользователя
+## Сводная таблица эндпоинтов
 
-**Метод:** `GET`  
-**Путь:** `/recommendation/{user_id}`  
-**Тип контента:** `application/json`
+| Метод | Путь | Описание |
+|-------|------|----------|
+| GET | `/recommendation/{userId}` | Получить рекомендации пользователя |
+| POST | `/rule` | Создать динамическое правило |
+| GET | `/rule` | Получить все динамические правила |
+| DELETE | `/rule/{id}` | Удалить правило |
+| GET | `/rule/stats` | Статистика срабатываний правил |
+| POST | `/management/clear-caches` | Сбросить кеши рекомендаций |
+| GET | `/management/info` | Информация о сервисе (name, version) |
 
-### Параметры пути
-| Параметр | Тип | Обязательный | Описание |
-|----------|-----|--------------|----------|
-| `user_id` | UUID | Да | Идентификатор пользователя банка |
+## Примеры запросов
 
-### Пример успешного ответа (200 OK)
-В случае, если для пользователя есть подходящие продукты:
+### GET /recommendation/{userId}
 
-```json
+Возвращает список рекомендаций для указанного пользователя.
+
+```bash
+curl http://localhost:8080/recommendation/cd515076-5d8a-44be-930e-8d4fcb79f42d
+Успешный ответ (200 OK):
+
+json
 {
   "user_id": "cd515076-5d8a-44be-930e-8d4fcb79f42d",
   "recommendations": [
     {
       "name": "Invest 500",
       "id": "147f6a0f-3b91-413b-ab99-87f081d60d5a",
-      "text": "Откройте свой путь к успеху с индивидуальным инвестиционным счетом..."
+      "text": "Откройте свой путь к успеху..."
     }
   ]
 }
-```
-<img width="1377" height="2249" alt="localhost_8080_swagger-ui_index" src="https://github.com/user-attachments/assets/f6aa39c1-52d9-47c5-9f6a-c82c727e7622" />
-```
-### Управление динамическими правилами
+Если рекомендаций нет, возвращается пустой массив:
 
-## 1. Создать новое правило
-- `POST /rule`
-- Тело запроса: JSON с полями `product_name`, `product_id`, `product_text` и массивом `rule`.
-- Ответ: `200 OK` с сохраненным правилом и присвоенным `id`.
+json
+{
+  "user_id": "cd515076-5d8a-44be-930e-8d4fcb79f42d",
+  "recommendations": []
+}
+POST /rule
+Создает новое динамическое правило.
 
-## 2. Получить все правила
-- `GET /rule`
-- Ответ: `200 OK` в формате `{"data": [...]}`.
+bash
+curl -X POST http://localhost:8080/rule \
+  -H "Content-Type: application/json" \
+  -d '{
+    "product_name": "Новый продукт",
+    "product_id": "11111111-1111-1111-1111-111111111111",
+    "product_text": "Описание продукта",
+    "rule": [
+      { "query": "USER_OF", "arguments": ["DEBIT"], "negate": false },
+      { "query": "TRANSACTION_SUM_COMPARE", "arguments": ["DEBIT", "DEPOSIT", ">", "10000"], "negate": false }
+    ]
+  }'
+GET /rule
+Возвращает список всех правил в формате {"data": [...]}.
 
-## 3. Удалить правило
-- `DELETE /rule/{id}`
-- Ответ: `204 No Content` (если правило найдено) или `404 Not Found`.
+DELETE /rule/{id}
+Удаляет правило по идентификатору. Возвращает 204 No Content при успехе или 404 Not Found, если правила нет.
+
+GET /rule/stats
+Возвращает статистику срабатываний правил.
+
+json
+{
+  "stats": [
+    { "rule_id": "1", "count": "5" }
+  ]
+}
+POST /management/clear-caches
+Сбрасывает все кеши рекомендаций (countCache, sumCache, statsCache). Возвращает 200 OK.
+
+GET /management/info
+Возвращает название и версию сервиса из pom.xml.
+
+json
+{
+  "name": "star",
+  "version": "0.0.1-SNAPSHOT"
+}

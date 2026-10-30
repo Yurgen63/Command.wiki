@@ -37,6 +37,7 @@ curl http://localhost:8080/recommendation/cd515076-5d8a-44be-930e-8d4fcb79f42d
     }
   ]
 }
+```
 Если рекомендаций нет, возвращается пустой массив:
 
 ```json
@@ -44,6 +45,7 @@ curl http://localhost:8080/recommendation/cd515076-5d8a-44be-930e-8d4fcb79f42d
   "user_id": "cd515076-5d8a-44be-930e-8d4fcb79f42d",
   "recommendations": []
 }
+```
 ### POST /rule
 Создает новое динамическое правило.
 
@@ -58,7 +60,8 @@ curl -X POST http://localhost:8080/rule \
       { "query": "USER_OF", "arguments": ["DEBIT"], "negate": false },
       { "query": "TRANSACTION_SUM_COMPARE", "arguments": ["DEBIT", "DEPOSIT", ">", "10000"], "negate": false }
     ]
-  }'
+  }
+```
 ### GET /rule
 Возвращает список всех правил в формате {"data": [...]}.
 
@@ -74,6 +77,7 @@ curl -X POST http://localhost:8080/rule \
     { "rule_id": "1", "count": "5" }
   ]
 }
+```
 ### POST /management/clear-caches
 Сбрасывает все кеши рекомендаций (countCache, sumCache, statsCache). Возвращает 200 OK.
 
@@ -85,3 +89,4 @@ curl -X POST http://localhost:8080/rule \
   "name": "star",
   "version": "0.0.1-SNAPSHOT"
 }
+```

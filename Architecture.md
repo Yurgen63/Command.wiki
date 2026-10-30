@@ -57,32 +57,27 @@ flowchart TB
     RuleRepo --> PG
 ```
 
-Описание компонентов
-Внешние интерфейсы (входящие вызовы)
-RecommendationController — REST-эндпоинт GET /recommendation/{userId}. Делегирует получение рекомендаций сервису RecommendationService.
+## Описание компонентов
 
-RuleController — REST-эндпоинт /rule. Предоставляет CRUD-операции для динамических правил и статистику (/rule/stats). Работает через RuleService.
+### Внешние интерфейсы (входящие вызовы)
 
-ManagementController — служебные эндпоинты /management/clear-caches (сброс кешей) и /management/info (информация о сервисе).
+* **RecommendationController** — REST-эндпоинт `GET /recommendation/{userId}`. Делегирует получение рекомендаций сервису `RecommendationService`.
+* **RuleController** — REST-эндпоинт `/rule`. Предоставляет CRUD-операции для динамических правил и статистику (`/rule/stats`). Работает через `RuleService`.
+* **ManagementController** — служебные эндпоинты `/management/clear-caches` (сброс кешей) и `/management/info` (информация о сервисе).
+* **StarRecommendationBot** — Telegram-бот (long polling). Принимает команды от пользователей и отправляет ответы через `BotRecommendationService`.
 
-StarRecommendationBot — Telegram-бот (long polling). Принимает команды от пользователей и отправляет ответы через BotRecommendationService.
+### Внутренние компоненты
 
-Внутренние компоненты
-RecommendationService — ядро бизнес-логики. Собирает рекомендации из двух источников:
+* **RecommendationService** — ядро бизнес-логики. Собирает рекомендации из двух источников:
+  1. Статические правила (`Invest500Rule`, `TopSavingRule`, `SimpleCreditRule`), реализующие интерфейс `RecommendationRuleSet`.
+  2. Динамические правила из БД, проверяемые через `DynamicRuleChecker`.
+* **DynamicRuleChecker** — проверяет срабатывание одного динамического правила. Для каждого запроса в правиле получает реализацию `RuleQuery` из `RuleQueryFactory` и вызывает `evaluate()`.
+* **RuleQueryFactory** — собирает все бины `RuleQuery` (USER_OF, ACTIVE_USER_OF, TRANSACTION_SUM_COMPARE, TRANSACTION_SUM_COMPARE_DEPOSIT_WITHDRAW) и валидирует аргументы.
+* **RecommendationsRepository** — доступ к БД транзакций (H2, read-only) через `JdbcTemplate`. Результаты кешируются в Caffeine.
+* **RuleRepository** — JPA-репозиторий для динамических правил (PostgreSQL).
+* **UserRepository** — JDBC-репозиторий для поиска пользователя по username (используется ботом).
 
-Статические правила (Invest500Rule, TopSavingRule, SimpleCreditRule), реализующие интерфейс RecommendationRuleSet.
-Динамические правила из БД, проверяемые через DynamicRuleChecker.
-DynamicRuleChecker — проверяет срабатывание одного динамического правила. Для каждого запроса в правиле получает реализацию RuleQuery из RuleQueryFactory и вызывает evaluate().
+### Базы данных
 
-RuleQueryFactory — собирает все бины RuleQuery (USER_OF, ACTIVE_USER_OF, TRANSACTION_SUM_COMPARE, TRANSACTION_SUM_COMPARE_DEPOSIT_WITHDRAW) и валидирует аргументы.
-
-RecommendationsRepository — доступ к БД транзакций (H2, read-only) через JdbcTemplate. Результаты кешируются в Caffeine.
-
-RuleRepository — JPA-репозиторий для динамических правил (PostgreSQL).
-
-UserRepository — JDBC-репозиторий для поиска пользователя по username (используется ботом).
-
-Базы данных
-H2 — файл transaction.mv.db, режим READ_ONLY. Хранит транзакции клиентов.
-
-PostgreSQL — хранит динамические правила и статистику срабатываний. Миграции через Liquibase.
+* **H2** — файл `transaction.mv.db`, режим READ_ONLY. Хранит транзакции клиентов.
+* **PostgreSQL** — хранит динамические правила и статистику срабатываний. Миграции через Liquibase.

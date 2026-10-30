@@ -1,4 +1,4 @@
-markdown
+
 # Поведение системы (Activity Diagram)
 
 Сценарий: обработка HTTP-запроса `GET /recommendation/{user_id}`.

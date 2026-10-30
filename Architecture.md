@@ -69,8 +69,8 @@ flowchart TB
 ### Внутренние компоненты
 
 * **RecommendationService** — ядро бизнес-логики. Собирает рекомендации из двух источников:
-  1. Статические правила (`Invest500Rule`, `TopSavingRule`, `SimpleCreditRule`), реализующие интерфейс `RecommendationRuleSet`.
-  2. Динамические правила из БД, проверяемые через `DynamicRuleChecker`.
+*  1. Статические правила (`Invest500Rule`, `TopSavingRule`, `SimpleCreditRule`), реализующие интерфейс `RecommendationRuleSet`.
+*  2. Динамические правила из БД, проверяемые через `DynamicRuleChecker`.
 * **DynamicRuleChecker** — проверяет срабатывание одного динамического правила. Для каждого запроса в правиле получает реализацию `RuleQuery` из `RuleQueryFactory` и вызывает `evaluate()`.
 * **RuleQueryFactory** — собирает все бины `RuleQuery` (USER_OF, ACTIVE_USER_OF, TRANSACTION_SUM_COMPARE, TRANSACTION_SUM_COMPARE_DEPOSIT_WITHDRAW) и валидирует аргументы.
 * **RecommendationsRepository** — доступ к БД транзакций (H2, read-only) через `JdbcTemplate`. Результаты кешируются в Caffeine.
